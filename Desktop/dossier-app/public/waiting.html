@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Awaiting Partner — Dossier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23FAF8F3' rx='4'/><text x='50%25' y='50%25' font-family='Georgia,serif' font-size='22' font-weight='600' fill='%234E8BAD' text-anchor='middle' dominant-baseline='central'>D</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page">
+
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="wordmark">Dossier<span> ·</span></a>
+      <span class="case-badge" id="case-code-badge">——————</span>
+    </div>
+  </header>
+
+  <main style="padding: 64px 0;">
+    <div class="container" style="max-width:560px;">
+
+      <div class="text-center mb-32">
+        <p class="label mb-16" style="display:block; color:var(--blue-dim);" id="status-label">Your answers are in</p>
+        <h2 style="margin-bottom:12px;" id="page-heading">Your answers are in.</h2>
+        <p id="page-sub">Share the code or link below. When your partner completes their answers, the report will generate automatically.</p>
+      </div>
+
+      <div class="share-block card--bracketed" id="share-section">
+        <p class="label mb-8" style="display:block;">Session code</p>
+        <div class="share-code" id="share-code">——————</div>
+
+        <p class="label mb-8" style="display:block; margin-top:20px;">Direct link</p>
+        <div class="share-url" id="share-url">—</div>
+
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:16px;">
+          <button class="btn btn-ghost btn-sm copy-btn" id="copy-code">Copy code</button>
+          <button class="btn btn-ghost btn-sm copy-btn" id="copy-link">Copy link</button>
+        </div>
+      </div>
+
+      <div class="status-pulse mt-24" id="status-pulse">
+        <div class="pulse-dot"></div>
+        <span id="pulse-text">Waiting for your partner to finish…</span>
+      </div>
+
+      <div id="complete-section" class="hidden text-center mt-32">
+        <p style="color:var(--green); font-size:0.9rem; margin-bottom:20px;">Both of you have answered. Your report is ready.</p>
+        <a class="btn btn-primary btn-lg" id="view-report-btn" href="#">View compatibility report →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const code   = params.get('code')?.toUpperCase();
+    const role   = params.get('role')?.toUpperCase() || 'A';
+
+    if (!code) { window.location.href = '/'; }
+
+    document.getElementById('case-code-badge').textContent = code || '—';
+    document.getElementById('share-code').textContent = code;
+
+    const origin = window.location.origin;
+    const partnerRole = role === 'A' ? 'B' : 'A';
+    const shareUrl = `${origin}/questions.html?code=${code}&role=${partnerRole}`;
+    document.getElementById('share-url').textContent = shareUrl;
+    document.getElementById('view-report-btn').href = `/report.html?code=${code}`;
+
+    if (role === 'B') {
+      document.getElementById('status-label').textContent = 'Your answers are in';
+      document.getElementById('pulse-text').textContent   = 'Waiting for your partner to finish…';
+      document.getElementById('page-sub').textContent     = 'The report will be ready once your partner completes their answers.';
+      document.getElementById('share-section').style.display = 'none';
+    }
+
+    // Copy buttons
+    document.getElementById('copy-code').addEventListener('click', () => {
+      navigator.clipboard.writeText(code).then(() => flash('copy-code', 'Copied!'));
+    });
+    document.getElementById('copy-link').addEventListener('click', () => {
+      navigator.clipboard.writeText(shareUrl).then(() => flash('copy-link', 'Copied!'));
+    });
+    function flash(id, msg) {
+      const btn = document.getElementById(id);
+      const orig = btn.textContent;
+      btn.textContent = msg;
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+
+    // Poll for completion
+    let pollInterval;
+    async function checkStatus() {
+      try {
+        const res  = await fetch(`/api/cases/${code}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === 'complete') {
+          clearInterval(pollInterval);
+          document.getElementById('status-pulse').style.display = 'none';
+          document.getElementById('complete-section').classList.remove('hidden');
+        }
+      } catch { /* silent */ }
+    }
+
+    checkStatus();
+    pollInterval = setInterval(checkStatus, 5000);
+  </script>
+</body>
+</html>

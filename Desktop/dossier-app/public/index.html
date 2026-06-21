@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dossier — Know What You're Looking For</title>
+  <meta property="og:title" content="Dossier — Know What You're Looking For">
+  <meta property="og:description" content="Twenty scenario-based questions that reveal how you actually behave — not who you think you are. Solo self-reflection or two-person compatibility.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23FAF8F3' rx='4'/><text x='50%25' y='50%25' font-family='Georgia,serif' font-size='22' font-weight='600' fill='%234E8BAD' text-anchor='middle' dominant-baseline='central'>D</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page">
+
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="wordmark">Dossier<span> ·</span></a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <section class="hero">
+        <p class="hero-eyebrow">Relationship Compatibility</p>
+        <h1>Dossier</h1>
+        <p class="hero-sub">
+          Twenty scenario-based questions that reveal how you actually behave — not who you think you are.
+          Solo self-reflection or two-person compatibility.
+        </p>
+        <div class="hero-actions">
+          <a href="/setup.html" class="btn btn-primary btn-lg">Begin a session</a>
+        </div>
+      </section>
+
+      <hr class="rule">
+
+      <section class="card card--bracketed" style="max-width:400px; margin: 0 auto;">
+        <p class="label mb-16">Join a session</p>
+        <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:20px;">
+          Enter the 6-character code your partner shared with you.
+        </p>
+        <div class="join-row">
+          <input
+            type="text"
+            id="join-code"
+            class="form-input"
+            placeholder="A7X3F2"
+            maxlength="6"
+            autocomplete="off"
+            spellcheck="false"
+          >
+          <button class="btn btn-ghost" id="join-btn">Enter</button>
+        </div>
+        <p class="form-error mt-8" id="join-error"></p>
+      </section>
+
+      <div style="height: 64px;"></div>
+
+      <section style="margin-bottom:12px;">
+        <p class="label mb-24" style="display:block; text-align:center;">Two-person flow</p>
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; text-align:center;">
+          <div>
+            <p class="label mb-8" style="justify-content:center; display:block;">01</p>
+            <p style="font-size:0.82rem; color:var(--text-muted);">You describe who you're looking for — type, values, non-negotiables, dealbreakers.</p>
+          </div>
+          <div>
+            <p class="label mb-8" style="justify-content:center; display:block;">02</p>
+            <p style="font-size:0.82rem; color:var(--text-muted);">Share a 6-character code. You each answer 20 scenarios independently, on your own devices.</p>
+          </div>
+          <div>
+            <p class="label mb-8" style="justify-content:center; display:block;">03</p>
+            <p style="font-size:0.82rem; color:var(--text-muted);">Get an honest compatibility report: green flags, red flags, every question compared side by side.</p>
+          </div>
+        </div>
+      </section>
+
+      <div style="margin-top:32px; padding:24px 28px; border:1px solid var(--navy-border); border-radius:var(--radius-lg); background:var(--navy-surface); display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
+        <div>
+          <p class="label mb-4" style="display:block;">Or go solo</p>
+          <p style="font-size:0.82rem; color:var(--text-muted); margin:0;">Answer 10 self-discovery questions, then 20 scenarios. Get a personal reflection report — no partner needed.</p>
+        </div>
+        <a href="/setup.html" class="btn btn-ghost btn-sm" style="white-space:nowrap; flex-shrink:0;">Start solo →</a>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>DOSSIER · ALL SESSIONS PRIVATE</p>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const joinCode = document.getElementById('join-code');
+    const joinBtn  = document.getElementById('join-btn');
+    const joinErr  = document.getElementById('join-error');
+
+    joinCode.addEventListener('input', () => {
+      joinCode.value = joinCode.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      joinErr.style.display = 'none';
+    });
+
+    joinCode.addEventListener('keydown', e => { if (e.key === 'Enter') joinBtn.click(); });
+
+    joinBtn.addEventListener('click', async () => {
+      const code = joinCode.value.trim();
+      if (code.length < 6) {
+        joinErr.textContent = 'Please enter a 6-character session code.';
+        joinErr.style.display = 'block';
+        return;
+      }
+      joinBtn.disabled = true;
+      joinBtn.textContent = '...';
+      try {
+        const res = await fetch(`/api/cases/${code}`);
+        if (!res.ok) throw new Error('Session not found');
+        const data = await res.json();
+        if (data.status === 'complete') {
+          window.location.href = `/report.html?code=${code}`;
+        } else if (data.answeredRoles.includes('B')) {
+          joinErr.textContent = 'Your partner has already completed this session.';
+          joinErr.style.display = 'block';
+          joinBtn.disabled = false;
+          joinBtn.textContent = 'Enter';
+        } else {
+          sessionStorage.setItem(`case_${code}`, JSON.stringify(data));
+          window.location.href = `/questions.html?code=${code}&role=B`;
+        }
+      } catch {
+        joinErr.textContent = 'Session not found. Please check the code.';
+        joinErr.style.display = 'block';
+        joinBtn.disabled = false;
+        joinBtn.textContent = 'Enter';
+      }
+    });
+  </script>
+</body>
+</html>

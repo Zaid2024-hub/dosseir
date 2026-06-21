@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Report — Dossier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2308091A' rx='4'/><text x='50%25' y='50%25' font-family='Georgia,serif' font-size='22' font-weight='600' fill='%23C9A84C' text-anchor='middle' dominant-baseline='central'>D</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page">
+
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="wordmark">Dossier<span> ·</span></a>
+      <span class="case-badge" id="case-code-badge">——————</span>
+    </div>
+  </header>
+
+  <!-- Loading -->
+  <div id="loading-view" style="padding:80px 0; text-align:center;">
+    <div class="container">
+      <div class="spinner" style="margin:0 auto 16px;"></div>
+      <p class="loading-msg" id="loading-msg">Generating report…</p>
+    </div>
+  </div>
+
+  <!-- Error -->
+  <div id="error-view" class="hidden" style="padding:80px 0; text-align:center;">
+    <div class="container">
+      <p style="color:var(--red); margin-bottom:24px;" id="error-msg">Report not available.</p>
+      <a href="/" class="btn btn-ghost">Return to index</a>
+    </div>
+  </div>
+
+  <!-- Report -->
+  <main id="report-view" class="hidden" style="padding-bottom:80px;">
+    <div class="container container--wide">
+
+      <div class="report-header">
+        <p class="session-label">Session · <span id="report-code"></span></p>
+        <h1 class="report-headline" id="report-headline">—</h1>
+
+        <!-- Score (duo only) -->
+        <div class="score-block" id="score-block" style="display:none;">
+          <div>
+            <div class="score-number" id="score-number">0</div>
+            <div class="mono text-muted" style="font-size:0.6rem; margin-top:4px;">/ 100</div>
+          </div>
+          <div class="score-bar-wrap">
+            <div class="score-bar-label">Compatibility</div>
+            <div class="score-track">
+              <div class="score-fill" id="score-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Report actions -->
+        <div class="report-actions" style="display:flex; gap:10px; justify-content:center; margin-top:28px;">
+          <button class="btn btn-ghost btn-sm" id="btn-save-pdf">Save report →</button>
+          <button class="btn btn-ghost btn-sm" id="btn-copy-link">Copy link</button>
+        </div>
+      </div>
+
+      <hr class="rule">
+
+      <!-- Summary -->
+      <section style="margin-bottom:48px;">
+        <p class="section-label">Summary</p>
+        <div class="summary-text" id="summary-text"></div>
+      </section>
+
+      <!-- Duo: Green + Red flags -->
+      <section id="flags-section" style="display:none; margin-bottom:48px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px 24px;">
+          <div>
+            <p class="section-label" style="color:var(--green);">Green flags</p>
+            <div id="green-flags-list"></div>
+          </div>
+          <div>
+            <p class="section-label" style="color:var(--red);">Red flags</p>
+            <div id="red-flags-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Solo: Patterns + Watch for -->
+      <section id="solo-section" style="display:none; margin-bottom:48px;">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:32px 24px;">
+          <div>
+            <p class="section-label">Patterns in your answers</p>
+            <div id="patterns-list"></div>
+          </div>
+          <div>
+            <p class="section-label">What to watch for</p>
+            <div id="watch-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Breakdown (duo only) -->
+      <section id="breakdown-section" style="display:none; margin-bottom:48px;">
+        <p class="section-label">Question-by-question</p>
+        <div style="display:flex; gap:16px; margin-bottom:12px; font-size:0.72rem; color:var(--text-muted); padding:0 16px; font-family:var(--font-mono);">
+          <span style="width:2rem;">#</span>
+          <span style="flex:1;">Scenario</span>
+          <span style="width:2.5rem; text-align:center;">A</span>
+          <span style="width:2.5rem; text-align:center;">B</span>
+          <span style="flex:1;">Note</span>
+        </div>
+        <div class="breakdown-list" id="breakdown-list"></div>
+      </section>
+
+      <!-- Closing -->
+      <section>
+        <p class="closing-text" id="closing-text"></p>
+      </section>
+
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="/js/report.js"></script>
+</body>
+</html>

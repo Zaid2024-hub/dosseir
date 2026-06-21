@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>New Session — Dossier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23FAF8F3' rx='4'/><text x='50%25' y='50%25' font-family='Georgia,serif' font-size='22' font-weight='600' fill='%234E8BAD' text-anchor='middle' dominant-baseline='central'>D</text></svg>">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="page">
+
+  <header class="site-header">
+    <div class="container">
+      <a href="/" class="wordmark">Dossier<span> ·</span></a>
+      <span class="case-badge">NEW SESSION</span>
+    </div>
+  </header>
+
+  <main style="padding: 52px 0 96px;">
+    <div class="container">
+
+      <!-- Step indicator (rebuilt by JS after mode is known) -->
+      <div class="step-indicator" id="step-indicator">
+        <div class="step-dot active"></div>
+      </div>
+
+      <!-- Step 1: Mode -->
+      <div class="step active" data-step="1">
+        <h2 style="margin-bottom:10px;">How are you using this?</h2>
+        <p style="margin-bottom:36px;">Choose whether this is a self-reflection exercise or a two-person assessment.</p>
+
+        <div class="mode-grid">
+          <div class="mode-card" data-mode="solo" id="mode-solo">
+            <span class="mode-card-icon">◈</span>
+            <h3>Solo reflection</h3>
+            <p>Answer alone. Get a self-reflection report on your patterns and what to look for in a partner.</p>
+          </div>
+          <div class="mode-card" data-mode="duo" id="mode-duo">
+            <span class="mode-card-icon">◈◈</span>
+            <h3>Two-person match</h3>
+            <p>You and someone else answer independently. Get a compatibility report comparing your answers.</p>
+          </div>
+        </div>
+        <p class="form-error mt-16" id="step1-error"></p>
+      </div>
+
+      <!-- Step SD: Self-discovery (solo only) -->
+      <div class="step" data-step="sd">
+
+        <!-- Active questionnaire -->
+        <div id="sd-questionnaire">
+          <div style="margin-bottom:32px;">
+            <h2 style="margin-bottom:8px;">A few questions about you</h2>
+            <p>Before you describe who you're looking for, answer these honestly — about how you actually behave, not how you'd like to. No right answers.</p>
+          </div>
+
+          <div class="sd-progress">
+            <span class="sd-progress-label" id="sd-counter">1 / 10</span>
+            <div class="sd-progress-track">
+              <div class="sd-progress-fill" id="sd-progress-fill" style="width:10%"></div>
+            </div>
+            <span class="sd-progress-label" id="sd-answered">0 answered</span>
+          </div>
+
+          <div class="card card--bracketed" id="sd-card">
+            <p class="label mb-16" style="display:block;">Scenario</p>
+            <p class="scenario-text" id="sd-scenario">Loading…</p>
+            <div class="options-list" id="sd-options"></div>
+
+            <div class="nav-row">
+              <button class="btn btn-muted btn-sm" id="sd-back">← Back</button>
+              <div class="nav-row-right">
+                <button class="btn btn-ghost" id="sd-next" disabled>Next →</button>
+                <button class="btn btn-primary" id="sd-generate" style="display:none;" disabled>
+                  Generate my profile →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Loading (generating profile) -->
+        <div class="loading-overlay" id="sd-loading">
+          <div class="spinner"></div>
+          <p class="loading-msg">Reading your answers — this takes a few seconds…</p>
+        </div>
+
+      </div>
+
+      <!-- Step Profile: Observations reveal (solo only) -->
+      <div class="step" data-step="profile">
+        <div style="margin-bottom:36px;">
+          <h2 style="margin-bottom:10px;">A few honest observations</h2>
+          <p>Based on how you responded — not who you are, just what your answers suggest. Shown here for your own reflection only.</p>
+        </div>
+
+        <div class="observation-list" id="profile-observations">
+          <!-- populated by JS -->
+        </div>
+
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-top:24px; font-style:italic;">
+          These observations won't carry forward into the next step.
+        </p>
+
+        <div class="nav-row" style="margin-top:40px;">
+          <div></div>
+          <button class="btn btn-primary btn-lg" id="profile-continue">
+            Continue — describe who you're looking for →
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Describe -->
+      <div class="step" data-step="2">
+        <h2 style="margin-bottom:10px;">Describe who you're looking for</h2>
+        <p style="margin-bottom:36px;">Be specific. The questions will be calibrated to this profile.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="description">Your type <span>*</span></label>
+          <textarea
+            id="description"
+            class="form-textarea"
+            placeholder="e.g. Someone grounded, emotionally available, who values depth over breadth in their friendships. Ambitious but not at the expense of presence. Comfortable with silence. Reads books."
+            rows="5"
+          ></textarea>
+          <span class="form-hint">Write as much or as little as you want — but be honest.</span>
+          <p class="form-error" id="desc-error"></p>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="relationship-type">Relationship type</label>
+          <select id="relationship-type" class="form-select">
+            <option value="">— Not specified —</option>
+            <option value="long-term romantic partnership">Long-term romantic partnership</option>
+            <option value="casual dating">Casual dating</option>
+            <option value="marriage">Marriage</option>
+            <option value="co-parenting">Co-parenting</option>
+            <option value="open relationship">Open / non-monogamous relationship</option>
+            <option value="friendship">Deep friendship</option>
+          </select>
+        </div>
+
+        <div class="nav-row" style="margin-top:40px;">
+          <button class="btn btn-muted" id="back-2">← Back</button>
+          <button class="btn btn-primary" id="next-2">Continue →</button>
+        </div>
+      </div>
+
+      <!-- Step 3: Refine -->
+      <div class="step" data-step="3">
+        <h2 style="margin-bottom:10px;">Refine the profile</h2>
+        <p style="margin-bottom:36px;">Optional — but the more specific you are, the sharper the questions.</p>
+
+        <div class="form-group">
+          <label class="form-label" for="non-negotiables">Non-negotiables</label>
+          <textarea
+            id="non-negotiables"
+            class="form-textarea"
+            placeholder="e.g. Wants children. Financially independent. Doesn't smoke."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="dealbreakers">Dealbreakers</label>
+          <textarea
+            id="dealbreakers"
+            class="form-textarea"
+            placeholder="e.g. Dismissive of emotions. Unpredictable with money. No intellectual curiosity."
+            rows="3"
+          ></textarea>
+        </div>
+
+        <div class="loading-overlay" id="loading">
+          <div class="spinner"></div>
+          <p class="loading-msg" id="loading-msg">Generating your 20 questions — this takes 10–20 seconds…</p>
+        </div>
+
+        <div id="submit-area">
+          <p class="form-error mb-16" id="submit-error"></p>
+          <div class="nav-row" style="margin-top:40px;">
+            <button class="btn btn-muted" id="back-3">← Back</button>
+            <button class="btn btn-primary btn-lg" id="submit-case">Generate questions →</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script src="/js/setup.js"></script>
+</body>
+</html>
